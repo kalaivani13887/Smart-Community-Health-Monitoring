@@ -1,4 +1,4 @@
-# Smart-Community-Health-Monitoring
+
 # Smart Community Health Monitoring and Early Warning System
 
 ## Project Overview
