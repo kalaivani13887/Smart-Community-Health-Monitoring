@@ -1,10 +1,15 @@
 
 import sqlite3
+import os
+
+DB_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "health.db"
+)
 
 def create_database():
-    print("Database function started")
 
-    conn = sqlite3.connect("health.db")
+    conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
 
     cursor.execute("""
@@ -33,5 +38,4 @@ def create_database():
     conn.commit()
     conn.close()
 
-    print("Database created successfully")
 
