@@ -1,16 +1,21 @@
 
-
-
 import streamlit as st
 import sqlite3
+from datetime import datetime
 from database import DB_PATH
+
 
 def health_monitoring_page():
 
     st.title("🏥 Health Monitoring")
-    st.write("Enter your health details below.")
 
-    name = st.text_input("Enter Your Name")
+    st.write(
+        "Enter your health details below."
+    )
+
+    name = st.text_input(
+        "Enter Your Name"
+    )
 
     age = st.number_input(
         "Enter Your Age",
@@ -39,61 +44,114 @@ def health_monitoring_page():
 
     symptoms = st.multiselect(
         "Select Your Symptoms",
-        ["Fever", "Cough", "Headache", "Cold", "Fatigue", "Body Pain"]
+        [
+            "Fever",
+            "Cough",
+            "Headache",
+            "Cold",
+            "Fatigue",
+            "Body Pain"
+        ]
     )
 
     if st.button("Submit Health Details"):
 
         if not name.strip() or not blood_pressure.strip():
-            st.error("Please fill all required fields")
+
+            st.error(
+                "Please fill all required fields"
+            )
 
         else:
+
             try:
+
+                # AUTOMATIC DATE AND TIME
+                current_datetime = datetime.now().strftime(
+                    "%Y-%m-%d %H:%M:%S"
+                )
+
                 with sqlite3.connect(DB_PATH) as conn:
+
                     cursor = conn.cursor()
 
                     cursor.execute("""
                         INSERT INTO health_records
-                        (name, age, temperature, heart_rate,
-                         blood_pressure, symptoms)
-                        VALUES (?, ?, ?, ?, ?, ?)
+                        (
+                            name,
+                            age,
+                            temperature,
+                            heart_rate,
+                            blood_pressure,
+                            symptoms,
+                            created_at
+                        )
+                        VALUES (?, ?, ?, ?, ?, ?, ?)
                     """, (
                         name.strip(),
                         age,
                         temperature,
                         heart_rate,
                         blood_pressure.strip(),
-                        ", ".join(symptoms)
+                        ", ".join(symptoms),
+                        current_datetime
                     ))
 
-                st.success("Health Details Saved Successfully!")
+                    conn.commit()
 
-                # Early Warning Alerts
-                st.subheader("🚨 Early Warning Alerts")
+                st.success(
+                    "Health Details Saved Successfully!"
+                )
+
+                st.info(
+                    "📅 Record Date & Time: "
+                    + current_datetime
+                )
+
+                # EARLY WARNING ALERTS
+
+                st.subheader(
+                    "🚨 Early Warning Alerts"
+                )
 
                 warning_found = False
 
                 if temperature >= 38:
-                    st.warning("High Temperature Detected!")
+
+                    st.warning(
+                        "High Temperature Detected!"
+                    )
 
                     warning_found = True
 
                 if heart_rate > 100:
-                    st.warning("High Heart Rate Detected!")
+
+                    st.warning(
+                        "High Heart Rate Detected!"
+                    )
 
                     warning_found = True
 
                 if symptoms:
+
                     st.info(
-                        "Symptoms Detected: " + ", ".join(symptoms)
+                        "Symptoms Detected: "
+                        + ", ".join(symptoms)
                     )
 
                     warning_found = True
 
                 if not warning_found:
-                    st.success("No Warning Detected!")
+
+                    st.success(
+                        "No Warning Detected!"
+                    )
 
                 st.balloons()
 
             except sqlite3.Error as e:
-                st.error(f"Database Error: {e}")
+
+                st.error(
+                    f"Database Error: {e}"
+                )
+
